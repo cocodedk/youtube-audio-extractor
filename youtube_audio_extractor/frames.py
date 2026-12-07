@@ -2,8 +2,6 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-import yt_dlp
-
 from youtube_audio_extractor.constants import (
     FRAME_FILENAME,
     FRAME_GLOB,
@@ -13,6 +11,7 @@ from youtube_audio_extractor.constants import (
     VIDEO_FORMAT,
 )
 from youtube_audio_extractor.paths import clean_directory_name, resolve_output_dir
+from youtube_audio_extractor.ydl import open_ydl
 
 
 def extract_frames(video_path: Path, out_dir: Path, fps: float) -> list[Path]:
@@ -45,7 +44,7 @@ def download_frames(url: str, output_dir: str, fps: float) -> list[Path]:
     target.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=target) as tmp:
         opts = {"format": VIDEO_FORMAT, "outtmpl": str(Path(tmp) / f"{VIDEO_BASENAME}.%(ext)s"), "quiet": True, "noplaylist": True}
-        with yt_dlp.YoutubeDL(opts) as ydl:
+        with open_ydl(opts) as ydl:
             info = ydl.extract_info(url, download=True)
         video = next(iter(Path(tmp).glob(f"{VIDEO_BASENAME}.*")))
         name = f"{clean_directory_name(info['title'])} {info['id']}"

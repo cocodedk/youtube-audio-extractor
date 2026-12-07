@@ -4,13 +4,14 @@ Contains functions for listing and managing audio formats.
 """
 
 import click
-import yt_dlp
+
+from .ydl import open_ydl
 
 
 def get_audio_formats(ydl_opts, url):
     """Get available audio formats for the video."""
     try:
-        with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+        with open_ydl(ydl_opts) as ydl:
             info = ydl.extract_info(url, download=False)
             formats = info.get('formats', [])
 

@@ -11,7 +11,8 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 import click
-import yt_dlp
+
+from youtube_audio_extractor.ydl import open_ydl
 
 
 def validate_youtube_url(url):
@@ -31,7 +32,7 @@ def validate_youtube_url(url):
 def get_audio_formats(ydl_opts, url):
     """Get available audio formats for the video."""
     try:
-        with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+        with open_ydl(ydl_opts) as ydl:
             info = ydl.extract_info(url, download=False)
             formats = info.get('formats', [])
 
@@ -145,7 +146,7 @@ def download_audio(url, output_dir="downloads", format_id=None, quality="best", 
         if split_large_files:
             click.echo("✂️  Large file splitting: Enabled (max 16MB per chunk)")
 
-        with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+        with open_ydl(ydl_opts) as ydl:
             ydl.download([url])
 
         click.echo("✅ Audio extraction completed successfully!")

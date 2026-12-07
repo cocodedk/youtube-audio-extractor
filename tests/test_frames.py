@@ -56,7 +56,7 @@ def fake_ydl(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
             make_video(Path(self.opts["outtmpl"].replace("%(ext)s", "mp4")))
             return {"title": self.title, "id": "vid1"}
 
-    monkeypatch.setattr(frames.yt_dlp, "YoutubeDL", FakeYDL)
+    monkeypatch.setattr(yt_dlp, "YoutubeDL", FakeYDL)
     monkeypatch.chdir(tmp_path)
 
 
@@ -118,9 +118,9 @@ def test_download_frames_skips_av1_streams(fake_ydl: None) -> None:
 
 def test_download_frames_keeps_videos_with_same_long_title_start_apart(fake_ydl: None, monkeypatch: pytest.MonkeyPatch) -> None:
     long_title = "x" * 80
-    monkeypatch.setattr(frames.yt_dlp.YoutubeDL, "title", long_title, raising=False)
+    monkeypatch.setattr(yt_dlp.YoutubeDL, "title", long_title, raising=False)
     first = download_frames("https://youtu.be/x", "downloads", fps=1)
-    monkeypatch.setattr(frames.yt_dlp.YoutubeDL, "extract_info", lambda self, url, download: (
+    monkeypatch.setattr(yt_dlp.YoutubeDL, "extract_info", lambda self, url, download: (
         make_video(Path(self.opts["outtmpl"].replace("%(ext)s", "mp4"))), {"title": long_title, "id": "vid2"})[1])
     download_frames("https://youtu.be/y", "downloads", fps=1)
 
@@ -131,6 +131,6 @@ def test_download_frames_raises_when_yt_dlp_fails(fake_ydl: None, monkeypatch: p
     def boom(self: object, url: str, download: bool) -> dict:
         raise yt_dlp.utils.DownloadError("no format")
 
-    monkeypatch.setattr(frames.yt_dlp.YoutubeDL, "extract_info", boom)
+    monkeypatch.setattr(yt_dlp.YoutubeDL, "extract_info", boom)
     with pytest.raises(yt_dlp.utils.DownloadError):
         download_frames("https://youtu.be/x", "downloads", fps=1)

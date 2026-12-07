@@ -8,11 +8,11 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 import click
-import yt_dlp
 
 from .chapters import get_video_chapters, has_chapters, split_audio_by_chapters
 from .core import validate_youtube_url
 from .splitting import split_audio_file
+from .ydl import open_ydl
 
 
 def validate_playlist_url(url):
@@ -41,7 +41,7 @@ def get_playlist_info(url):
     }
 
     try:
-        with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+        with open_ydl(ydl_opts) as ydl:
             info = ydl.extract_info(url, download=False)
 
             if not info:
@@ -309,7 +309,7 @@ def download_playlist_video(url, output_dir, quality, bitrate, split_large_files
             'no_warnings': True,
         }
 
-        with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+        with open_ydl(ydl_opts) as ydl:
             ydl.download([url])
 
         # Find the downloaded MP3 file
@@ -367,7 +367,7 @@ def download_playlist_video_with_progress(url, output_dir, quality, bitrate, spl
         if progress_hook:
             ydl_opts['progress_hooks'] = [progress_hook]
 
-        with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+        with open_ydl(ydl_opts) as ydl:
             ydl.download([url])
 
         # Find the downloaded MP3 file

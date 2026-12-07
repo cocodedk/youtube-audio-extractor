@@ -1,4 +1,5 @@
 yt-dlp>=2025.10.14
+yt-dlp-ejs
 requests==2.31.0
 click==8.1.8
 tqdm==4.67.3

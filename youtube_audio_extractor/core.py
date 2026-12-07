@@ -8,11 +8,11 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 import click
-import yt_dlp
 
 from .chapters import get_video_chapters, has_chapters, split_audio_by_chapters
 from .paths import resolve_output_dir
 from .splitting import split_audio_file
+from .ydl import open_ydl
 
 
 def validate_youtube_url(url):
@@ -107,7 +107,7 @@ def download_audio_with_progress(url, output_dir="downloads", format_id=None, qu
                 else:
                     click.echo("⚠️  Warning: Video doesn't appear to have chapters. Chapter splitting may not work as expected.")
 
-        with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+        with open_ydl(ydl_opts) as ydl:
             ydl.download([url])
 
         if progress_hook:
