@@ -3,57 +3,32 @@ Command-line interface for YouTube Audio Extractor.
 Contains all CLI commands and user interface logic.
 """
 
+import math
+import subprocess
+
 import click
+import yt_dlp
+
+from .chapters import has_chapters, list_chapters
+from .constants import FRAMES_FAILED_MESSAGE, MAX_FRAMES_PER_SECOND
 from .core import download_audio, validate_youtube_url
 from .formats import list_formats
-from .chapters import list_chapters, has_chapters
+from .frames import download_frames
+from .help_text import show_bitrate_info
+from .paths import resolve_output_dir
 from .playlists import download_playlist, list_playlist_videos, validate_playlist_url
 
 
-def show_bitrate_info():
-    """Show information about available bitrates and their file sizes."""
-    click.echo("🎚️  Audio Quality Options:")
-    click.echo("=" * 40)
-    click.echo("Bitrate | Quality    | File Size (per 1 min)")
-    click.echo("-" * 40)
-
-    bitrates = [
-        ("32", "Very Low", "0.24 MB"),
-        ("64", "Low", "0.48 MB"),
-        ("96", "Fair", "0.72 MB"),
-        ("128", "Good", "0.96 MB"),
-        ("160", "Better", "1.2 MB"),
-        ("192", "High", "1.44 MB"),
-        ("256", "Very High", "1.92 MB"),
-        ("320", "Maximum", "2.4 MB"),
-    ]
-
-    for bitrate, quality, size in bitrates:
-        click.echo(f"{bitrate:>6} | {quality:<11} | {size}")
-
-    click.echo("\n💡 Tips:")
-    click.echo("  • 32-64 kbps: Podcasts, voice recordings")
-    click.echo("  • 96-128 kbps: Music, good balance of quality/size")
-    click.echo("  • 160-192 kbps: High-quality music")
-    click.echo("  • 256-320 kbps: Lossless-like quality, larger files")
-    click.echo("\n✂️  Large File Splitting:")
-    click.echo("  • Use --split-large-files to automatically split files >16MB")
-    click.echo("  • Split files are saved in a 'split_chunks' subfolder")
-    click.echo("  • Works with any bitrate setting")
-    click.echo("\n📚  Chapter-Based Splitting:")
-    click.echo("  • Use --split-by-chapters to split by video chapters")
-    click.echo("  • Chapter files are saved in a 'chapters' subfolder")
-    click.echo("  • Perfect for albums, podcasts, and educational content")
-    click.echo("\n📚  Playlist Downloads:")
-    click.echo("  • Use playlist <url> to download entire playlists")
-    click.echo("  • Videos are organized in numbered subfolders")
-    click.echo("  • Supports all splitting options for individual videos")
+def _finite(ctx: click.Context, param: click.Parameter, value: float | None) -> float | None:
+    """Reject nan, which a range check lets through."""
+    if value is not None and math.isnan(value):
+        raise click.BadParameter("must be a number")
+    return value
 
 
 @click.group()
 def cli():
     """YouTube Audio Extractor - Download audio from YouTube videos and playlists."""
-    pass
 
 
 @cli.command()
@@ -70,7 +45,9 @@ def cli():
               help='Automatically split files larger than 16MB into smaller chunks')
 @click.option('--split-by-chapters', '-c', is_flag=True,
               help='Split audio according to YouTube video chapters')
-def download(url, output_dir, format_id, quality, bitrate, split_large_files, split_by_chapters):
+@click.option('--frames', type=click.FloatRange(min=0, max=MAX_FRAMES_PER_SECOND, min_open=True), callback=_finite,
+              help='Also save photos from the video: how many per second of video, up to 30 (0.2 = one every 5 seconds)')
+def download(url, output_dir, format_id, quality, bitrate, split_large_files, split_by_chapters, frames):
     """Download audio from a YouTube video."""
     # Validate that only one splitting method is selected
     if split_large_files and split_by_chapters:
@@ -80,7 +57,14 @@ def download(url, output_dir, format_id, quality, bitrate, split_large_files, sp
         click.echo("   • --split-by-chapters: Split by video chapters")
         return
 
-    download_audio(url, output_dir, format_id, quality, bitrate, split_large_files, split_by_chapters)
+    if download_audio(url, output_dir, format_id, quality, bitrate, split_large_files, split_by_chapters) and frames:
+        try:
+            photos = download_frames(url, output_dir, frames)
+        except (yt_dlp.utils.DownloadError, subprocess.SubprocessError, OSError, LookupError, StopIteration, TypeError) as error:
+            click.echo(FRAMES_FAILED_MESSAGE.format(error=error))
+            return
+        where = photos[0].parent if photos else resolve_output_dir(output_dir)
+        click.echo(f"📷 Saved {len(photos)} photos to {where}")
 
 
 @cli.command()
@@ -179,6 +163,7 @@ def info():
     click.echo("  python youtube_audio_extractor.py download <youtube_url> --bitrate 128")
     click.echo("  python youtube_audio_extractor.py download <youtube_url> --split-large-files")
     click.echo("  python youtube_audio_extractor.py download <youtube_url> --split-by-chapters")
+    click.echo("  ./yae.sh download <youtube_url> --frames 0.2")
     click.echo("\n  # Playlist downloads:")
     click.echo("  python youtube_audio_extractor.py playlist <playlist_url>")
     click.echo("  python youtube_audio_extractor.py playlist <playlist_url> --bitrate 320")

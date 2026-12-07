@@ -4,7 +4,7 @@
 
 ## Overview
 
-YouTube Audio Extractor provides both a Flask web interface and a command-line tool for extracting audio from YouTube content. Features include bitrate control, automatic chapter-based splitting, playlist support, and cross-platform compatibility.
+YouTube Audio Extractor provides both a Flask web interface and a command-line tool for extracting audio from YouTube content. Features include bitrate control, automatic chapter-based splitting, playlist support, and cross-platform compatibility. The command-line tool can also save photos from a video with `--frames`.
 
 ## Links
 

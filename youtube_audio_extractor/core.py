@@ -4,12 +4,15 @@ Contains main download logic and URL validation.
 """
 
 import os
-import click
-import yt_dlp
 from pathlib import Path
 from urllib.parse import urlparse
+
+import click
+
+from .chapters import get_video_chapters, has_chapters, split_audio_by_chapters
+from .paths import resolve_output_dir
 from .splitting import split_audio_file
-from .chapters import get_video_chapters, split_audio_by_chapters, has_chapters
+from .ydl import open_ydl
 
 
 def validate_youtube_url(url):
@@ -23,16 +26,13 @@ def validate_youtube_url(url):
     # Remove 'www.' prefix for comparison
     domain = parsed.netloc.replace('www.', '')
 
-    if domain not in youtube_domains:
-        return False
-
-    return True
+    return domain in youtube_domains
 
 
 def progress_hook(d):
     """Progress hook for download progress."""
     if d['status'] == 'downloading':
-        if 'total_bytes' in d and d['total_bytes']:
+        if d.get('total_bytes'):
             percent = (d['downloaded_bytes'] / d['total_bytes']) * 100
             click.echo(f"\r📥 Downloading... {percent:.1f}%", nl=False)
         elif 'downloaded_bytes' in d:
@@ -51,13 +51,7 @@ def download_audio_with_progress(url, output_dir="downloads", format_id=None, qu
             click.echo("❌ Invalid YouTube URL provided!")
         return False
 
-    # Ensure output directory is always within the downloads folder
-    if output_dir == "downloads":
-        final_output_dir = "downloads"
-    else:
-        # Create a clean subfolder name and place it in downloads/
-        clean_dir_name = clean_directory_name(output_dir)
-        final_output_dir = Path("downloads") / clean_dir_name
+    final_output_dir = resolve_output_dir(output_dir)
 
     # Create output directory if it doesn't exist
     Path(final_output_dir).mkdir(parents=True, exist_ok=True)
@@ -113,7 +107,7 @@ def download_audio_with_progress(url, output_dir="downloads", format_id=None, qu
                 else:
                     click.echo("⚠️  Warning: Video doesn't appear to have chapters. Chapter splitting may not work as expected.")
 
-        with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+        with open_ydl(ydl_opts) as ydl:
             ydl.download([url])
 
         if progress_hook:
@@ -212,7 +206,7 @@ def download_audio_with_progress(url, output_dir="downloads", format_id=None, qu
 
         return True
 
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 -- yt-dlp and ffmpeg steps raise unrelated exception types; report the failure and return the failure value
         if progress_hook:
             progress_hook({'status': 'error', 'message': f'Error during download: {e}'})
         else:
@@ -223,19 +217,3 @@ def download_audio_with_progress(url, output_dir="downloads", format_id=None, qu
 def download_audio(url, output_dir="downloads", format_id=None, quality="best", bitrate="192", split_large_files=False, split_by_chapters=False):
     """Download audio from YouTube video."""
     return download_audio_with_progress(url, output_dir, format_id, quality, bitrate, split_large_files, split_by_chapters)
-
-
-def clean_directory_name(name):
-    """Clean directory name for safe file system usage."""
-    import re
-
-    # Remove or replace problematic characters
-    clean = re.sub(r'[<>:"/\\|?*]', '_', name)
-    clean = re.sub(r'\s+', ' ', clean)  # Replace multiple spaces with single space
-    clean = clean.strip()
-
-    # Limit length to avoid extremely long directory names
-    if len(clean) > 50:
-        clean = clean[:47] + "..."
-
-    return clean

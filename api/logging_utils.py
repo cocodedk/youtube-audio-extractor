@@ -3,14 +3,14 @@ Logging utilities for YouTube Audio Extractor
 Provides centralized logging configuration and per-download loggers
 """
 
+from __future__ import annotations
+
 import logging
 from datetime import datetime
 from pathlib import Path
-from typing import Dict
-
 
 # Global logger cache to avoid creating duplicate loggers
-_loggers: Dict[str, logging.Logger] = {}
+_loggers: dict[str, logging.Logger] = {}
 
 
 def setup_main_logger() -> logging.Logger:
@@ -49,7 +49,7 @@ def setup_main_logger() -> logging.Logger:
     return logger
 
 
-def setup_download_logger(download_id: str, url: str = None) -> logging.Logger:
+def setup_download_logger(download_id: str, url: str | None = None) -> logging.Logger:
     """Set up a logger for a specific download."""
     logger_name = f'download_{download_id}'
 
@@ -71,7 +71,7 @@ def setup_download_logger(download_id: str, url: str = None) -> logging.Logger:
     )
 
     # Create log file with timestamp and download ID
-    timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
+    timestamp = datetime.now().astimezone().strftime('%Y%m%d_%H%M%S')
     log_filename = f'download_{timestamp}_{download_id[:8]}.log'
     log_file = logs_dir / log_filename
 
@@ -130,17 +130,17 @@ def log_download_progress(download_id: str, message: str, level: str = 'info'):
         logger.info(message)
 
 
-def log_download_error(download_id: str, error: Exception, context: str = None):
+def log_download_error(download_id: str, error: Exception, context: str | None = None):
     """Log an error for a specific download."""
     logger = get_download_logger(download_id)
 
     if context:
-        logger.error(f"{context}: {str(error)}")
+        logger.error(f"{context}: {error!s}")
     else:
-        logger.error(f"Error: {str(error)}")
+        logger.error(f"Error: {error!s}")
 
     # Log the full traceback at debug level
-    logger.debug("Full traceback:", exc_info=True)
+    logger.debug("Full traceback:", exc_info=error)
 
 
 # Initialize main logger when module is imported

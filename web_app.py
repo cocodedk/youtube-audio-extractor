@@ -5,7 +5,8 @@ Provides a REST API for the web UI
 """
 
 from pathlib import Path
-from flask import Flask, send_from_directory, send_file
+
+from flask import Flask, send_file, send_from_directory
 from flask_cors import CORS
 
 # Import all blueprint modules

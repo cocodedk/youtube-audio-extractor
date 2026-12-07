@@ -4,13 +4,15 @@ Handles downloading entire playlists with optional chapter splitting.
 """
 
 import os
-import click
-import yt_dlp
 from pathlib import Path
 from urllib.parse import urlparse
+
+import click
+
+from .chapters import get_video_chapters, has_chapters, split_audio_by_chapters
 from .core import validate_youtube_url
-from .chapters import has_chapters, get_video_chapters, split_audio_by_chapters
 from .splitting import split_audio_file
+from .ydl import open_ydl
 
 
 def validate_playlist_url(url):
@@ -39,7 +41,7 @@ def get_playlist_info(url):
     }
 
     try:
-        with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+        with open_ydl(ydl_opts) as ydl:
             info = ydl.extract_info(url, download=False)
 
             if not info:
@@ -47,7 +49,7 @@ def get_playlist_info(url):
                 return None, None
 
             # Handle different types of URLs
-            if 'entries' in info and info['entries']:
+            if info.get('entries'):
                 # This is a playlist, channel, or search result
                 title = info.get('title', 'Unknown Collection')
                 entries = info.get('entries', [])
@@ -72,7 +74,7 @@ def get_playlist_info(url):
                 click.echo("❌ This appears to be a single video, not a collection")
                 return None, None
 
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 -- yt-dlp raises many unrelated exception types; report it and return the (None, None) sentinel
         click.echo(f"❌ Error extracting information: {e}")
         return None, None
 
@@ -307,7 +309,7 @@ def download_playlist_video(url, output_dir, quality, bitrate, split_large_files
             'no_warnings': True,
         }
 
-        with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+        with open_ydl(ydl_opts) as ydl:
             ydl.download([url])
 
         # Find the downloaded MP3 file
@@ -340,7 +342,7 @@ def download_playlist_video(url, output_dir, quality, bitrate, split_large_files
 
         return True
 
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 -- yt-dlp and ffmpeg steps raise unrelated exception types; report the failure and return the failure value
         click.echo(f"❌ Error downloading video: {e}")
         return False
 
@@ -365,7 +367,7 @@ def download_playlist_video_with_progress(url, output_dir, quality, bitrate, spl
         if progress_hook:
             ydl_opts['progress_hooks'] = [progress_hook]
 
-        with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+        with open_ydl(ydl_opts) as ydl:
             ydl.download([url])
 
         # Find the downloaded MP3 file
@@ -411,7 +413,7 @@ def download_playlist_video_with_progress(url, output_dir, quality, bitrate, spl
 
         return True
 
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 -- yt-dlp and ffmpeg steps raise unrelated exception types; report the failure and return the failure value
         if progress_hook:
             progress_hook({'status': 'error', 'message': f'Error downloading video: {e}'})
         else:
@@ -466,7 +468,6 @@ def list_playlist_videos(url):
     for i, entry in enumerate(entries, 1):
         title = entry.get('title', f'Unknown Title {i}')
         duration = entry.get('duration', 'Unknown')
-
         # Handle duration formatting
         if duration != 'Unknown' and duration is not None:
             try:
@@ -479,7 +480,6 @@ def list_playlist_videos(url):
 
         click.echo(f"{i:3d}. {title}")
         click.echo(f"     Duration: {duration_str}")
-
         # Check if video has chapters
         video_url = entry.get('url')
         if video_url and has_chapters(video_url):

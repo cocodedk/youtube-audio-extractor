@@ -3,15 +3,18 @@ Utility endpoints for health checks, file listings, and system operations
 """
 
 import os
-import subprocess
 import platform
+import subprocess
 from pathlib import Path
-from flask import Blueprint, jsonify, request, Response
-from youtube_audio_extractor.core import validate_youtube_url
+
+from flask import Blueprint, Response, jsonify, request
+
 from youtube_audio_extractor.chapters import get_video_chapters, has_chapters
+from youtube_audio_extractor.core import validate_youtube_url
 from youtube_audio_extractor.formats import list_formats
-from .shared import download_progress
+
 from .logging_utils import main_logger
+from .shared import download_progress
 
 utils_bp = Blueprint('utils', __name__)
 
@@ -75,9 +78,9 @@ def get_download_location(download_id):
         response.headers.add('Access-Control-Allow-Origin', 'http://localhost:3000')
         return response
 
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 -- Flask route boundary: any failure becomes a JSON 500 response
         main_logger.error(f"Error getting download location for {download_id[:8]}: {e}")
-        return jsonify({'error': f'Error getting download location: {str(e)}'}), 500
+        return jsonify({'error': f'Error getting download location: {e!s}'}), 500
 
 
 @utils_bp.route('/api/chapters/<path:url>')
@@ -99,7 +102,7 @@ def get_chapters(url):
             'has_chapters': has_chapters_info
         })
 
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 -- Flask route boundary: any failure becomes a JSON 500 response
         main_logger.error(f"Error getting chapters for {url}: {e}")
         return jsonify({'error': str(e)}), 500
 
@@ -117,7 +120,7 @@ def get_formats(url):
             'formats': formats
         })
 
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 -- Flask route boundary: any failure becomes a JSON 500 response
         return jsonify({'error': str(e)}), 500
 
 
@@ -149,13 +152,12 @@ def list_downloads():
                     'mp3_count': mp3_count,
                     'modified': item.stat().st_mtime
                 })
-
         # Sort by modification time (newest first)
         downloads.sort(key=lambda x: x['modified'], reverse=True)
 
         return jsonify({'downloads': downloads})
 
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 -- Flask route boundary: any failure becomes a JSON 500 response
         return jsonify({'error': str(e)}), 500
 
 
@@ -188,7 +190,6 @@ def open_folder():
             return jsonify({'error': 'Path is required'}), 400
 
         main_logger.info(f"Open folder request for: {folder_path}")
-
         # Ensure the path is within the downloads directory for security
         downloads_dir = Path('downloads').resolve()
         target_path = Path(folder_path).resolve()
@@ -196,7 +197,6 @@ def open_folder():
         if not target_path.is_relative_to(downloads_dir):
             main_logger.warning(f"Security violation: Path outside downloads directory: {folder_path}")
             return jsonify({'error': 'Access denied: Path outside downloads directory'}), 403
-
         # Open file browser based on platform
         system = platform.system().lower()
         main_logger.debug(f"Opening folder on {system} system: {target_path}")
@@ -230,11 +230,11 @@ def open_folder():
 
         except subprocess.CalledProcessError as e:
             main_logger.error(f"Failed to open file browser: {e}")
-            return jsonify({'error': f'Failed to open file browser: {str(e)}'}), 500
+            return jsonify({'error': f'Failed to open file browser: {e!s}'}), 500
         except FileNotFoundError:
             main_logger.error("No suitable file browser found")
             return jsonify({'error': 'No suitable file browser found'}), 500
 
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 -- Flask route boundary: any failure becomes a JSON 500 response
         main_logger.error(f"Error in open_folder: {e}")
         return jsonify({'error': str(e)}), 500

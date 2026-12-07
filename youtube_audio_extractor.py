@@ -4,13 +4,15 @@ YouTube Audio Extractor
 A command-line tool to extract audio from YouTube videos.
 """
 
+import math
 import os
-import click
-import yt_dlp
+import subprocess
 from pathlib import Path
 from urllib.parse import urlparse
-import subprocess
-import math
+
+import click
+
+from youtube_audio_extractor.ydl import open_ydl
 
 
 def validate_youtube_url(url):
@@ -24,16 +26,13 @@ def validate_youtube_url(url):
     # Remove 'www.' prefix for comparison
     domain = parsed.netloc.replace('www.', '')
 
-    if domain not in youtube_domains:
-        return False
-
-    return True
+    return domain in youtube_domains
 
 
 def get_audio_formats(ydl_opts, url):
     """Get available audio formats for the video."""
     try:
-        with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+        with open_ydl(ydl_opts) as ydl:
             info = ydl.extract_info(url, download=False)
             formats = info.get('formats', [])
 
@@ -44,7 +43,7 @@ def get_audio_formats(ydl_opts, url):
                     audio_formats.append(fmt)
 
             return audio_formats, info
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 -- yt-dlp raises many unrelated exception types; report it and return the (None, None) sentinel
         click.echo(f"Error extracting video info: {e}")
         return None, None
 
@@ -57,7 +56,7 @@ def split_audio_file(input_file, output_dir, max_size_mb=16, bitrate="192"):
             'ffprobe', '-v', 'quiet', '-show_entries',
             'format=duration', '-of', 'csv=p=0', input_file
         ]
-        result = subprocess.run(cmd, capture_output=True, text=True)
+        result = subprocess.run(cmd, capture_output=True, text=True, check=False)
 
         if result.returncode != 0:
             click.echo(f"❌ Error getting audio duration: {result.stderr}")
@@ -99,7 +98,7 @@ def split_audio_file(input_file, output_dir, max_size_mb=16, bitrate="192"):
                 '-y', str(output_file)
             ]
 
-            result = subprocess.run(cmd, capture_output=True, text=True)
+            result = subprocess.run(cmd, capture_output=True, text=True, check=False)
 
             if result.returncode != 0:
                 click.echo(f"❌ Error splitting chunk {i+1}: {result.stderr}")
@@ -112,7 +111,7 @@ def split_audio_file(input_file, output_dir, max_size_mb=16, bitrate="192"):
         click.echo(f"🎯 All chunks saved to: {split_dir}")
         return True
 
-    except Exception as e:
+    except (OSError, TypeError, ValueError, ArithmeticError) as e:
         click.echo(f"❌ Error splitting audio file: {e}")
         return False
 
@@ -147,7 +146,7 @@ def download_audio(url, output_dir="downloads", format_id=None, quality="best", 
         if split_large_files:
             click.echo("✂️  Large file splitting: Enabled (max 16MB per chunk)")
 
-        with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+        with open_ydl(ydl_opts) as ydl:
             ydl.download([url])
 
         click.echo("✅ Audio extraction completed successfully!")
@@ -177,7 +176,7 @@ def download_audio(url, output_dir="downloads", format_id=None, quality="best", 
 
         return True
 
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 -- yt-dlp and ffmpeg steps raise unrelated exception types; report the failure and return the failure value
         click.echo(f"❌ Error during download: {e}")
         return False
 
@@ -185,7 +184,7 @@ def download_audio(url, output_dir="downloads", format_id=None, quality="best", 
 def progress_hook(d):
     """Progress hook for download progress."""
     if d['status'] == 'downloading':
-        if 'total_bytes' in d and d['total_bytes']:
+        if d.get('total_bytes'):
             percent = (d['downloaded_bytes'] / d['total_bytes']) * 100
             click.echo(f"\r📥 Downloading... {percent:.1f}%", nl=False)
         elif 'downloaded_bytes' in d:
@@ -258,7 +257,6 @@ def show_bitrate_info():
 @click.group()
 def cli():
     """YouTube Audio Extractor - Download audio from YouTube videos."""
-    pass
 
 
 @cli.command()

@@ -4,8 +4,8 @@ Example usage of YouTube Audio Extractor
 This script demonstrates how to use the extractor programmatically
 """
 
-import sys
 import os
+import sys
 
 # Add the current directory to Python path so we can import our module
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

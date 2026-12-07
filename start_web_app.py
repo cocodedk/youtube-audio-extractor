@@ -9,6 +9,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+
 def check_dependencies():
     """Check if required dependencies are installed"""
     print("🔍 Checking dependencies...")
@@ -25,7 +26,7 @@ def check_dependencies():
 
     # Check Node.js and npm
     try:
-        result = subprocess.run(['node', '--version'], capture_output=True, text=True)
+        result = subprocess.run(['node', '--version'], capture_output=True, text=True, check=False)
         if result.returncode == 0:
             print(f"✅ Node.js {result.stdout.strip()} OK")
         else:
@@ -36,7 +37,7 @@ def check_dependencies():
         return False
 
     try:
-        result = subprocess.run(['npm', '--version'], capture_output=True, text=True)
+        result = subprocess.run(['npm', '--version'], capture_output=True, text=True, check=False)
         if result.returncode == 0:
             print(f"✅ npm {result.stdout.strip()} OK")
         else:
@@ -61,13 +62,13 @@ def install_frontend_dependencies():
 
     try:
         # Install dependencies
-        result = subprocess.run(['npm', 'install'], capture_output=True, text=True)
+        result = subprocess.run(['npm', 'install'], capture_output=True, text=True, check=False)
         if result.returncode == 0:
             print("✅ Frontend dependencies installed")
         else:
             print(f"❌ Failed to install frontend dependencies: {result.stderr}")
             return False
-    except Exception as e:
+    except (OSError, ValueError) as e:
         print(f"❌ Error installing frontend dependencies: {e}")
         return False
 
@@ -83,13 +84,13 @@ def build_frontend():
 
     try:
         # Build for production
-        result = subprocess.run(['npm', 'run', 'build'], capture_output=True, text=True)
+        result = subprocess.run(['npm', 'run', 'build'], capture_output=True, text=True, check=False)
         if result.returncode == 0:
             print("✅ Frontend built successfully")
         else:
             print(f"❌ Failed to build frontend: {result.stderr}")
             return False
-    except Exception as e:
+    except (OSError, ValueError) as e:
         print(f"❌ Error building frontend: {e}")
         return False
 
@@ -117,7 +118,7 @@ def start_flask_server():
 
         app.run(debug=False, host='0.0.0.0', port=5000)
 
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 -- server startup boundary: print the failure and return False
         print(f"❌ Failed to start Flask server: {e}")
         return False
 
@@ -149,6 +150,6 @@ if __name__ == '__main__':
         main()
     except KeyboardInterrupt:
         print("\n👋 Server stopped by user")
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 -- script entry point: print the failure and exit 1
         print(f"\n❌ Unexpected error: {e}")
         sys.exit(1)

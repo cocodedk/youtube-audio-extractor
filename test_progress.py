@@ -5,6 +5,7 @@ Test script for the progress tracking functionality
 
 import time
 
+
 def test_progress_hook(data):
     """Test progress hook function"""
     if data.get('status') == 'downloading':

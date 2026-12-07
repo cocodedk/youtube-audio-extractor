@@ -3,10 +3,11 @@ Audio splitting functionality for YouTube Audio Extractor.
 Contains functions for splitting large audio files into smaller chunks.
 """
 
-import click
-import subprocess
 import math
+import subprocess
 from pathlib import Path
+
+import click
 
 
 def split_audio_file(input_file, output_dir, max_size_mb=16, bitrate="192"):
@@ -17,7 +18,7 @@ def split_audio_file(input_file, output_dir, max_size_mb=16, bitrate="192"):
             'ffprobe', '-v', 'quiet', '-show_entries',
             'format=duration', '-of', 'csv=p=0', input_file
         ]
-        result = subprocess.run(cmd, capture_output=True, text=True)
+        result = subprocess.run(cmd, capture_output=True, text=True, check=False)
 
         if result.returncode != 0:
             click.echo(f"❌ Error getting audio duration: {result.stderr}")
@@ -59,7 +60,7 @@ def split_audio_file(input_file, output_dir, max_size_mb=16, bitrate="192"):
                 '-y', str(output_file)
             ]
 
-            result = subprocess.run(cmd, capture_output=True, text=True)
+            result = subprocess.run(cmd, capture_output=True, text=True, check=False)
 
             if result.returncode != 0:
                 click.echo(f"❌ Error splitting chunk {i+1}: {result.stderr}")
@@ -72,6 +73,6 @@ def split_audio_file(input_file, output_dir, max_size_mb=16, bitrate="192"):
         click.echo(f"🎯 All chunks saved to: {split_dir}")
         return True
 
-    except Exception as e:
+    except (OSError, TypeError, ValueError, ArithmeticError) as e:
         click.echo(f"❌ Error splitting audio file: {e}")
         return False
