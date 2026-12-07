@@ -49,9 +49,8 @@ To also save photos from the video, add `--frames RATE`. RATE is how many photos
 ### Step 1: Prerequisites
 
 - **Python 3.7+**
-- **Node.js 16+** (for web interface)
+- **Node.js 22+**: runs the web interface and lets the tool see every download option YouTube offers. Without it, some videos may offer fewer formats or fail to download. Deno 2.3+ can do the second job instead.
 - **FFmpeg** (for audio processing)
-- **Node.js** or **Deno** (recommended): lets the tool see every download option YouTube offers. Without one, some videos may offer fewer formats or fail to download.
 
 ### Step 2: Install FFmpeg
 
