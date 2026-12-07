@@ -37,7 +37,10 @@ Quick CLI usage:
 ```bash
 ./yae.sh download "https://youtube.com/watch?v=VIDEO_ID"
 ./yae.sh playlist "https://youtube.com/playlist?list=PLAYLIST_ID"
+./yae.sh download "https://youtube.com/watch?v=VIDEO_ID" --frames 0.2
 ```
+
+To also save photos from the video, add `--frames RATE`. RATE is how many photos to save per second of video, from just above 0 up to 30; `0.2` saves one photo every 5 seconds. The photos go in a folder named after the video, next to the audio file.
 
 ---
 

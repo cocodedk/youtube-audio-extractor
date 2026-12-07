@@ -11,6 +11,7 @@ import click
 import yt_dlp
 
 from .chapters import get_video_chapters, has_chapters, split_audio_by_chapters
+from .paths import resolve_output_dir
 from .splitting import split_audio_file
 
 
@@ -50,13 +51,7 @@ def download_audio_with_progress(url, output_dir="downloads", format_id=None, qu
             click.echo("❌ Invalid YouTube URL provided!")
         return False
 
-    # Ensure output directory is always within the downloads folder
-    if output_dir == "downloads":
-        final_output_dir = "downloads"
-    else:
-        # Create a clean subfolder name and place it in downloads/
-        clean_dir_name = clean_directory_name(output_dir)
-        final_output_dir = Path("downloads") / clean_dir_name
+    final_output_dir = resolve_output_dir(output_dir)
 
     # Create output directory if it doesn't exist
     Path(final_output_dir).mkdir(parents=True, exist_ok=True)
@@ -222,19 +217,3 @@ def download_audio_with_progress(url, output_dir="downloads", format_id=None, qu
 def download_audio(url, output_dir="downloads", format_id=None, quality="best", bitrate="192", split_large_files=False, split_by_chapters=False):
     """Download audio from YouTube video."""
     return download_audio_with_progress(url, output_dir, format_id, quality, bitrate, split_large_files, split_by_chapters)
-
-
-def clean_directory_name(name):
-    """Clean directory name for safe file system usage."""
-    import re
-
-    # Remove or replace problematic characters
-    clean = re.sub(r'[<>:"/\\|?*]', '_', name)
-    clean = re.sub(r'\s+', ' ', clean)  # Replace multiple spaces with single space
-    clean = clean.strip()
-
-    # Limit length to avoid extremely long directory names
-    if len(clean) > 50:
-        clean = clean[:47] + "..."
-
-    return clean

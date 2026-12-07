@@ -12,6 +12,12 @@ ROOT = Path(__file__).resolve().parent.parent
 LOAD_ERROR = "cannot load script"
 
 
+def pytest_configure(config: pytest.Config) -> None:
+    """Keep test scratch in the repo (snap ffmpeg cannot read /tmp), whatever the working directory."""
+    if not config.option.basetemp:
+        config.option.basetemp = ROOT / ".pytest-tmp"
+
+
 @pytest.fixture
 def load_script() -> Callable[[str], ModuleType]:
     """Load a root script by file name (the package of the same name wins a plain import)."""
