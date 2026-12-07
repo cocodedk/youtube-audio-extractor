@@ -3,11 +3,12 @@ Chapter handling for YouTube Audio Extractor.
 Contains functions for detecting and using YouTube video chapters for audio splitting.
 """
 
+import re
+import subprocess
+from pathlib import Path
+
 import click
 import yt_dlp
-from pathlib import Path
-import subprocess
-import re
 
 
 def get_video_chapters(url):
@@ -53,7 +54,7 @@ def get_video_chapters(url):
 
             return chapter_info, info
 
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 -- yt-dlp raises many unrelated exception types; report it and return the (None, None) sentinel
         click.echo(f"❌ Error extracting chapter info: {e}")
         return None, None
 
@@ -103,7 +104,7 @@ def split_audio_by_chapters(input_file, output_dir, chapters, bitrate="192"):
                 '-t', str(duration), '-c', 'copy', '-y', str(output_file)
             ]
 
-            result = subprocess.run(cmd, capture_output=True, text=True)
+            result = subprocess.run(cmd, capture_output=True, text=True, check=False)
 
             if result.returncode != 0:
                 click.echo(f"❌ Error splitting chapter {index}: {result.stderr}")
@@ -116,7 +117,7 @@ def split_audio_by_chapters(input_file, output_dir, chapters, bitrate="192"):
         click.echo(f"🎯 All chapter files saved to: {chapters_dir}")
         return True
 
-    except Exception as e:
+    except (OSError, KeyError, TypeError, ValueError) as e:
         click.echo(f"❌ Error splitting audio by chapters: {e}")
         return False
 

@@ -21,7 +21,7 @@ def get_audio_formats(ydl_opts, url):
                     audio_formats.append(fmt)
 
             return audio_formats, info
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 -- yt-dlp raises many unrelated exception types; report it and return the (None, None) sentinel
         click.echo(f"Error extracting video info: {e}")
         return None, None
 

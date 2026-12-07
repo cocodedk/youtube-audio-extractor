@@ -4,13 +4,29 @@ Download endpoints for single videos and playlists
 
 import threading
 import time
-from flask import Blueprint, request, jsonify
-from youtube_audio_extractor.core import validate_youtube_url
-from .shared import (
-    download_progress, download_queues, create_progress_hook,
-    generate_download_id, initialize_download, send_end_signal
+
+from flask import Blueprint, jsonify, request
+
+from youtube_audio_extractor.core import (
+    download_audio_with_progress,
+    validate_youtube_url,
 )
-from .logging_utils import main_logger, get_download_logger, cleanup_download_logger, log_download_error
+from youtube_audio_extractor.playlists import download_playlist_with_progress
+
+from .logging_utils import (
+    cleanup_download_logger,
+    get_download_logger,
+    log_download_error,
+    main_logger,
+)
+from .shared import (
+    create_progress_hook,
+    download_progress,
+    download_queues,
+    generate_download_id,
+    initialize_download,
+    send_end_signal,
+)
 
 downloads_bp = Blueprint('downloads', __name__)
 
@@ -72,13 +88,6 @@ def download_video():
                 download_progress[download_id]['status'] = 'downloading'
                 download_progress[download_id]['current_step'] = 'Starting download...'
 
-                # Import here to avoid circular imports
-                try:
-                    from youtube_audio_extractor.core import download_audio_with_progress
-                except ImportError as e:
-                    log_download_error(download_id, e, "Failed to import core module")
-                    raise
-
                 # Use the modified download function with progress tracking
                 try:
                     success = download_audio_with_progress(
@@ -103,9 +112,9 @@ def download_video():
                     download_progress[download_id]['current_step'] = 'Download failed - video may be restricted or unavailable'
                     send_end_signal(download_id)
 
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 -- worker-thread boundary: record the failure in progress state and end the stream
                 download_progress[download_id]['status'] = 'failed'
-                download_progress[download_id]['current_step'] = f'Error: {str(e)}'
+                download_progress[download_id]['current_step'] = f'Error: {e!s}'
                 log_download_error(download_id, e, "Download task failed")
                 send_end_signal(download_id)
             finally:
@@ -122,7 +131,7 @@ def download_video():
             'output_dir': output_dir
         })
 
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 -- Flask route boundary: any failure becomes a JSON 500 response
         return jsonify({'error': str(e)}), 500
 
 
@@ -158,18 +167,9 @@ def download_playlist_endpoint():
         def download_task():
             get_download_logger(download_id)
             try:
-
                 # Update progress
                 download_progress[download_id]['status'] = 'downloading'
                 download_progress[download_id]['current_step'] = 'Starting playlist download...'
-
-                # Import here to avoid circular imports
-                try:
-                    from youtube_audio_extractor.playlists import download_playlist_with_progress
-                except ImportError as e:
-                    log_download_error(download_id, e, "Failed to import playlist module")
-                    raise
-
                 # Use the modified playlist download function with progress tracking
                 try:
                     success = download_playlist_with_progress(
@@ -196,9 +196,9 @@ def download_playlist_endpoint():
                     download_progress[download_id]['current_step'] = 'Playlist download failed'
                     send_end_signal(download_id)
 
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 -- worker-thread boundary: record the failure in progress state and end the stream
                 download_progress[download_id]['status'] = 'failed'
-                download_progress[download_id]['current_step'] = f'Error: {str(e)}'
+                download_progress[download_id]['current_step'] = f'Error: {e!s}'
                 log_download_error(download_id, e, "Playlist download task failed")
                 send_end_signal(download_id)
             finally:
@@ -215,5 +215,5 @@ def download_playlist_endpoint():
             'output_dir': output_dir
         })
 
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 -- Flask route boundary: any failure becomes a JSON 500 response
         return jsonify({'error': str(e)}), 500

@@ -4,9 +4,10 @@ Contains all CLI commands and user interface logic.
 """
 
 import click
+
+from .chapters import has_chapters, list_chapters
 from .core import download_audio, validate_youtube_url
 from .formats import list_formats
-from .chapters import list_chapters, has_chapters
 from .playlists import download_playlist, list_playlist_videos, validate_playlist_url
 
 
@@ -53,7 +54,6 @@ def show_bitrate_info():
 @click.group()
 def cli():
     """YouTube Audio Extractor - Download audio from YouTube videos and playlists."""
-    pass
 
 
 @cli.command()

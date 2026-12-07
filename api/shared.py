@@ -2,18 +2,22 @@
 Shared utilities and global state for the YouTube Audio Extractor API
 """
 
-import time
+from __future__ import annotations
+
 import queue
+import time
 import uuid
-from typing import Dict, Any, Callable
-from .logging_utils import main_logger, get_download_logger
+from collections.abc import Callable
+from typing import Any
+
+from .logging_utils import get_download_logger, main_logger
 
 # Global storage for download progress and queues
-download_progress: Dict[str, Dict[str, Any]] = {}
-download_queues: Dict[str, queue.Queue] = {}
+download_progress: dict[str, dict[str, Any]] = {}
+download_queues: dict[str, queue.Queue] = {}
 
 
-def progress_hook(d: Dict[str, Any], download_id: str) -> None:
+def progress_hook(d: dict[str, Any], download_id: str) -> None:
     """Progress hook for download progress that sends updates to the frontend."""
     logger = get_download_logger(download_id)
 
@@ -24,7 +28,7 @@ def progress_hook(d: Dict[str, Any], download_id: str) -> None:
         }
 
         if d['status'] == 'downloading':
-            if 'total_bytes' in d and d['total_bytes']:
+            if d.get('total_bytes'):
                 percent = (d['downloaded_bytes'] / d['total_bytes']) * 100
                 progress_data.update({
                     'downloaded_bytes': d['downloaded_bytes'],
@@ -47,14 +51,14 @@ def progress_hook(d: Dict[str, Any], download_id: str) -> None:
 
         try:
             download_queues[download_id].put(progress_data)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 -- yt-dlp progress hook must never raise into the download; the error is logged
             logger.error(f"Error sending progress data: {e}")
-            pass  # Queue might be closed
+            # Queue might be closed
     else:
         logger.warning(f"Download ID {download_id} not found in queues")
 
 
-def create_progress_hook(download_id: str) -> Callable[[Dict[str, Any]], None]:
+def create_progress_hook(download_id: str) -> Callable[[dict[str, Any]], None]:
     """Create a progress hook function for a specific download."""
     return lambda d: progress_hook(d, download_id)
 
@@ -99,6 +103,5 @@ def send_end_signal(download_id: str) -> None:
             })
         else:
             logger.warning("Cannot send end signal - download queue not found")
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 -- worker-thread cleanup must never raise; the error is logged
         logger.error(f"Error sending 'end' status: {e}")
-        pass

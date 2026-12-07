@@ -4,12 +4,14 @@ Contains main download logic and URL validation.
 """
 
 import os
-import click
-import yt_dlp
 from pathlib import Path
 from urllib.parse import urlparse
+
+import click
+import yt_dlp
+
+from .chapters import get_video_chapters, has_chapters, split_audio_by_chapters
 from .splitting import split_audio_file
-from .chapters import get_video_chapters, split_audio_by_chapters, has_chapters
 
 
 def validate_youtube_url(url):
@@ -23,16 +25,13 @@ def validate_youtube_url(url):
     # Remove 'www.' prefix for comparison
     domain = parsed.netloc.replace('www.', '')
 
-    if domain not in youtube_domains:
-        return False
-
-    return True
+    return domain in youtube_domains
 
 
 def progress_hook(d):
     """Progress hook for download progress."""
     if d['status'] == 'downloading':
-        if 'total_bytes' in d and d['total_bytes']:
+        if d.get('total_bytes'):
             percent = (d['downloaded_bytes'] / d['total_bytes']) * 100
             click.echo(f"\r📥 Downloading... {percent:.1f}%", nl=False)
         elif 'downloaded_bytes' in d:
@@ -212,7 +211,7 @@ def download_audio_with_progress(url, output_dir="downloads", format_id=None, qu
 
         return True
 
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 -- yt-dlp and ffmpeg steps raise unrelated exception types; report the failure and return the failure value
         if progress_hook:
             progress_hook({'status': 'error', 'message': f'Error during download: {e}'})
         else:
