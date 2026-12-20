@@ -93,7 +93,7 @@ def main():
         print("\n💡 Common solutions:")
         print("   1. Install missing packages: pip install -r requirements.txt")
         print("   2. Install FFmpeg for audio conversion")
-        print("   3. Check Python version (requires Python 3.7+)")
+        print("   3. Check Python version (requires Python 3.10+)")
 
     return passed == total
 

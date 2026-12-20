@@ -45,7 +45,7 @@ Quick CLI usage:
 
 ### Step 1: Prerequisites
 
-- **Python 3.7+**
+- **Python 3.10+**
 - **Node.js 16+** (for web interface)
 - **FFmpeg** (for audio processing)
 

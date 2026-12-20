@@ -15,7 +15,7 @@ This is the web frontend for the YouTube Audio Extractor application, built with
 ### Prerequisites
 
 - Node.js 16+ and npm
-- Python 3.7+ with Flask dependencies
+- Python 3.10+ with Flask dependencies
 
 ### Setup
 

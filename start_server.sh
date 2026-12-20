@@ -142,7 +142,7 @@ check_requirements() {
     # Check Python
     if ! command_exists python3; then
         print_error "Python 3 is not installed!"
-        print_status "Please install Python 3.7+ from https://python.org"
+        print_status "Please install Python 3.10+ from https://python.org"
         return 1
     fi
 

@@ -151,7 +151,7 @@ REM Check Python
 call :command_exists python
 if "%EXISTS%"=="false" (
     call :print_error "Python is not installed!"
-    call :print_status "Please install Python 3.7+ from https://python.org"
+    call :print_status "Please install Python 3.10+ from https://python.org"
     exit /b 1
 )
 

@@ -170,7 +170,7 @@ function Test-SystemRequirements {
     # Check Python
     if (-not (Test-Command "python")) {
         Write-Error "Python is not installed!"
-        Write-Status "Please install Python 3.7+ from https://python.org"
+        Write-Status "Please install Python 3.10+ from https://python.org"
         return $false
     }
 
