@@ -25,7 +25,7 @@ setup(
         "Intended Audience :: End Users/Desktop",
         "Topic :: Multimedia :: Sound/Audio",
         "Topic :: Internet :: WWW/HTTP",
-        "License :: OSI Approved :: MIT License",
+        "License :: Other/Proprietary License",
         "Programming Language :: Python :: 3",
         "Programming Language :: Python :: 3.7",
         "Programming Language :: Python :: 3.8",

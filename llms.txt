@@ -20,7 +20,7 @@ YouTube Audio Extractor provides both a Flask web interface and a command-line t
 - Language: Python 3.12
 - Framework: Flask 3.0 (web), Click 8 (CLI)
 - Core dependency: yt-dlp
-- License: Apache-2.0
+- License: MITNC-1.0
 
 ## Key Files
 
