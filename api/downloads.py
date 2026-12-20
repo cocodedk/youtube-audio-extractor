@@ -4,13 +4,25 @@ Download endpoints for single videos and playlists
 
 import threading
 import time
-from flask import Blueprint, request, jsonify
+
+from flask import Blueprint, jsonify, request
+
 from youtube_audio_extractor.core import validate_youtube_url
-from .shared import (
-    download_progress, download_queues, create_progress_hook,
-    generate_download_id, initialize_download, send_end_signal
+
+from .logging_utils import (
+    cleanup_download_logger,
+    get_download_logger,
+    log_download_error,
+    main_logger,
 )
-from .logging_utils import main_logger, get_download_logger, cleanup_download_logger, log_download_error
+from .shared import (
+    create_progress_hook,
+    download_progress,
+    download_queues,
+    generate_download_id,
+    initialize_download,
+    send_end_signal,
+)
 
 downloads_bp = Blueprint('downloads', __name__)
 
@@ -74,7 +86,9 @@ def download_video():
 
                 # Import here to avoid circular imports
                 try:
-                    from youtube_audio_extractor.core import download_audio_with_progress
+                    from youtube_audio_extractor.core import (
+                        download_audio_with_progress,
+                    )
                 except ImportError as e:
                     log_download_error(download_id, e, "Failed to import core module")
                     raise
@@ -103,9 +117,9 @@ def download_video():
                     download_progress[download_id]['current_step'] = 'Download failed - video may be restricted or unavailable'
                     send_end_signal(download_id)
 
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 download_progress[download_id]['status'] = 'failed'
-                download_progress[download_id]['current_step'] = f'Error: {str(e)}'
+                download_progress[download_id]['current_step'] = f'Error: {e!s}'
                 log_download_error(download_id, e, "Download task failed")
                 send_end_signal(download_id)
             finally:
@@ -122,7 +136,7 @@ def download_video():
             'output_dir': output_dir
         })
 
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         return jsonify({'error': str(e)}), 500
 
 
@@ -165,7 +179,9 @@ def download_playlist_endpoint():
 
                 # Import here to avoid circular imports
                 try:
-                    from youtube_audio_extractor.playlists import download_playlist_with_progress
+                    from youtube_audio_extractor.playlists import (
+                        download_playlist_with_progress,
+                    )
                 except ImportError as e:
                     log_download_error(download_id, e, "Failed to import playlist module")
                     raise
@@ -196,9 +212,9 @@ def download_playlist_endpoint():
                     download_progress[download_id]['current_step'] = 'Playlist download failed'
                     send_end_signal(download_id)
 
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 download_progress[download_id]['status'] = 'failed'
-                download_progress[download_id]['current_step'] = f'Error: {str(e)}'
+                download_progress[download_id]['current_step'] = f'Error: {e!s}'
                 log_download_error(download_id, e, "Playlist download task failed")
                 send_end_signal(download_id)
             finally:
@@ -215,5 +231,5 @@ def download_playlist_endpoint():
             'output_dir': output_dir
         })
 
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         return jsonify({'error': str(e)}), 500

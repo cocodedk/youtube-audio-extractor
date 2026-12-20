@@ -45,7 +45,7 @@ Quick CLI usage:
 
 ### Step 1: Prerequisites
 
-- **Python 3.7+**
+- **Python 3.10+**
 - **Node.js 16+** (for web interface)
 - **FFmpeg** (for audio processing)
 
@@ -418,7 +418,7 @@ We provide several startup scripts for different needs:
 
 ## License
 
-Apache-2.0 | © 2026 [Cocode](https://cocode.dk) | Created by [Babak Bandpey](https://linkedin.com/in/babakbandpey)
+MITNC-1.0 | © 2026 [Cocode](https://cocode.dk) | Created by [Babak Bandpey](https://linkedin.com/in/babakbandpey)
 
 **Full license:** [LICENSE](LICENSE)
 

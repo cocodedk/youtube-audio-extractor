@@ -6,24 +6,24 @@ This directory contains cross-platform startup scripts that automatically set up
 
 ### 🐧 Linux/macOS: `start_server.sh`
 - **Usage**: `./start_server.sh [OPTIONS]`
-- **Requirements**: Bash shell, Python 3.7+, Node.js, npm
+- **Requirements**: Bash shell, Python 3.10+, Node.js, npm
 - **Features**: Full automation with colored output, error handling, and command-line options
 
 ### 🪟 Windows Batch: `start_server.bat`
 - **Usage**: `start_server.bat [OPTIONS]`
-- **Requirements**: Windows Command Prompt, Python 3.7+, Node.js, npm
+- **Requirements**: Windows Command Prompt, Python 3.10+, Node.js, npm
 - **Features**: Windows-compatible batch script with colored output
 
 ### 🪟 Windows PowerShell: `start_server.ps1`
 - **Usage**: `.\start_server.ps1 [OPTIONS]`
-- **Requirements**: Windows PowerShell 5.0+, Python 3.7+, Node.js, npm
+- **Requirements**: Windows PowerShell 5.0+, Python 3.10+, Node.js, npm
 - **Features**: Modern PowerShell script with better error handling and features
 
 ## 🎯 What These Scripts Do
 
 The startup scripts automatically perform the following tasks:
 
-1. **🔍 System Check**: Verify Python 3.7+, Node.js, and npm are installed
+1. **🔍 System Check**: Verify Python 3.10+, Node.js, and npm are installed
 2. **🐍 Python Setup**: Create virtual environment and install Python dependencies
 3. **📦 Node.js Setup**: Install frontend dependencies from `package.json`
 4. **🔨 Frontend Build**: Build the TypeScript/React frontend for production
@@ -95,7 +95,7 @@ All scripts support the following options:
 Before running the scripts, ensure you have:
 
 ### Required Software
-- **Python 3.7+**: Download from [python.org](https://python.org)
+- **Python 3.10+**: Download from [python.org](https://python.org)
 - **Node.js 16+**: Download from [nodejs.org](https://nodejs.org)
 - **npm**: Usually comes with Node.js
 
@@ -138,7 +138,7 @@ yt-audio-extractor/
 
 #### Python Not Found
 ```bash
-# Install Python 3.7+ from python.org
+# Install Python 3.10+ from python.org
 # On Ubuntu/Debian:
 sudo apt update && sudo apt install python3 python3-venv python3-pip
 

@@ -20,7 +20,7 @@ YouTube Audio Extractor provides both a Flask web interface and a command-line t
 - Language: Python 3.12
 - Framework: Flask 3.0 (web), Click 8 (CLI)
 - Core dependency: yt-dlp
-- License: Apache-2.0
+- License: MITNC-1.0
 
 ## Key Files
 
@@ -30,3 +30,7 @@ YouTube Audio Extractor provides both a Flask web interface and a command-line t
 - `web_app.py` — Flask application entry point
 - `requirements.txt` — Python dependencies
 - `CLAUDE.md` — AI session instructions
+
+## License
+
+- [LICENSE](https://github.com/cocodedk/youtube-audio-extractor/blob/main/LICENSE): MITNC-1.0 (MIT + NO CLAUDE). Anthropic, PBC, its affiliates, and its crawlers, models and products (including Claude, Claude Code and ClaudeBot) are Excluded Parties under its Section 2: they hold no license or right to this work and must abide by that license. They may not crawl, copy, train on, fine-tune on, distil from, evaluate on or otherwise use it.

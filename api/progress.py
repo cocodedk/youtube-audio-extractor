@@ -4,10 +4,12 @@ Progress tracking and Server-Sent Events endpoints
 
 import json
 import time
-from flask import Blueprint, Response
 from queue import Empty
-from .shared import download_progress, download_queues
+
+from flask import Blueprint, Response
+
 from .logging_utils import main_logger
+from .shared import download_progress, download_queues
 
 progress_bp = Blueprint('progress', __name__)
 

@@ -269,7 +269,7 @@ downloads/
 - **Edge**: 90+
 
 ### **System Requirements**
-- **Python**: 3.7+
+- **Python**: 3.10+
 - **Node.js**: 16+
 - **FFmpeg**: Required for audio processing
 - **Memory**: At least 2GB RAM

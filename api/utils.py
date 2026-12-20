@@ -3,15 +3,18 @@ Utility endpoints for health checks, file listings, and system operations
 """
 
 import os
-import subprocess
 import platform
+import subprocess
 from pathlib import Path
-from flask import Blueprint, jsonify, request, Response
-from youtube_audio_extractor.core import validate_youtube_url
+
+from flask import Blueprint, Response, jsonify, request
+
 from youtube_audio_extractor.chapters import get_video_chapters, has_chapters
+from youtube_audio_extractor.core import validate_youtube_url
 from youtube_audio_extractor.formats import list_formats
-from .shared import download_progress
+
 from .logging_utils import main_logger
+from .shared import download_progress
 
 utils_bp = Blueprint('utils', __name__)
 
@@ -75,9 +78,9 @@ def get_download_location(download_id):
         response.headers.add('Access-Control-Allow-Origin', 'http://localhost:3000')
         return response
 
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         main_logger.error(f"Error getting download location for {download_id[:8]}: {e}")
-        return jsonify({'error': f'Error getting download location: {str(e)}'}), 500
+        return jsonify({'error': f'Error getting download location: {e!s}'}), 500
 
 
 @utils_bp.route('/api/chapters/<path:url>')
@@ -99,7 +102,7 @@ def get_chapters(url):
             'has_chapters': has_chapters_info
         })
 
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         main_logger.error(f"Error getting chapters for {url}: {e}")
         return jsonify({'error': str(e)}), 500
 
@@ -117,7 +120,7 @@ def get_formats(url):
             'formats': formats
         })
 
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         return jsonify({'error': str(e)}), 500
 
 
@@ -155,7 +158,7 @@ def list_downloads():
 
         return jsonify({'downloads': downloads})
 
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         return jsonify({'error': str(e)}), 500
 
 
@@ -230,11 +233,11 @@ def open_folder():
 
         except subprocess.CalledProcessError as e:
             main_logger.error(f"Failed to open file browser: {e}")
-            return jsonify({'error': f'Failed to open file browser: {str(e)}'}), 500
+            return jsonify({'error': f'Failed to open file browser: {e!s}'}), 500
         except FileNotFoundError:
             main_logger.error("No suitable file browser found")
             return jsonify({'error': 'No suitable file browser found'}), 500
 
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         main_logger.error(f"Error in open_folder: {e}")
         return jsonify({'error': str(e)}), 500
